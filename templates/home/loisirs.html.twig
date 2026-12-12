@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Loisirs · {{ profil.prenom }} {{ profil.nom }}{% endblock %}
+
+{% block body %}
+
+<section class="page-head reveal">
+    <span class="kicker">✦ En dehors des cours</span>
+    <h1 class="page-title">Mes <em>loisirs</em></h1>
+    <p class="section-lead">Ce qui m’anime au quotidien et me donne de l’énergie pour mes études.</p>
+</section>
+
+<section class="section reveal">
+    <div class="card-grid three">
+        {% for loisir in loisirs %}
+            <article class="hobby-card">
+                <span class="hobby-icon"><i class="bi {{ loisir.icone }}"></i></span>
+                <h3>{{ loisir.titre }}</h3>
+                <p>{{ loisir.texte }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-band reveal">
+    <div>
+        <h2>Et côté études&nbsp;?</h2>
+        <p>Découvrez ce que j’apprends en réseaux, télécoms et programmation.</p>
+    </div>
+    <div class="cta-actions">
+        <a href="{{ path('e_portfolio') }}" class="btn btn-light"><i class="bi bi-journal-bookmark"></i> Mon e-portfolio</a>
+    </div>
+</section>
+
+{% endblock %}

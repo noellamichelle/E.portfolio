@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}E-portfolio · {{ profil.prenom }} {{ profil.nom }}{% endblock %}
+
+{% block body %}
+
+{% set sections = {
+    contexte: 'Contexte',
+    realisation: 'Ce que j’ai réalisé',
+    apprentissage: 'Ce que j’ai appris',
+    difficultes: 'Difficultés rencontrées et solutions',
+} %}
+
+
+<section class="page-head reveal">
+    <span class="kicker">✦ BUT R&amp;T · 1re année</span>
+    <h1 class="page-title">Mon <em>e-portfolio</em></h1>
+    <p class="section-lead">
+        Le BUT Réseaux &amp; Télécommunications s’organise autour de trois compétences.
+        Pour chaque apprentissage critique (AC), je présente ce que j’ai réalisé, ce que j’ai appris et les preuves de mon travail.
+        Cette page s’enrichit au fil de l’année.
+    </p>
+
+    <nav class="comp-tabs" aria-label="Compétences">
+        {% for comp in competences %}
+            <a href="#{{ comp.id }}" class="comp-tab" style="--comp-color: {{ comp.couleur }}">
+                <i class="bi {{ comp.icone }}"></i>
+                <span>{{ comp.titre }}</span>
+                <small>{{ comp.renseignes }}/{{ comp.acs|length }}</small>
+            </a>
+        {% endfor %}
+    </nav>
+</section>
+
+{% for comp in competences %}
+    <section class="comp-section reveal" id="{{ comp.id }}" style="--comp-color: {{ comp.couleur }}">
+        <header class="comp-header">
+            <span class="comp-icon"><i class="bi {{ comp.icone }}"></i></span>
+            <div class="comp-header-text">
+                <span class="comp-number">Compétence {{ loop.index }}</span>
+                <h2>{{ comp.titre }}</h2>
+                <p>{{ comp.description }}</p>
+            </div>
+            <div class="comp-progress">
+                <strong>{{ comp.progression }}&nbsp;%</strong>
+                <span class="progress"><span style="width: {{ comp.progression }}%"></span></span>
+                <small>{{ comp.renseignes }} / {{ comp.acs|length }} AC renseignés</small>
+            </div>
+        </header>
+
+        <div class="ac-grid">
+            {% for ac in comp.acs %}
+                <article class="ac-card{{ ac.complete ? ' is-complete' }}">
+                    <div class="ac-top">
+                        <span class="ac-code">{{ ac.code }}</span>
+                        {% if ac.complete %}
+                            <span class="status status-ok"><i class="bi bi-check2-circle"></i> Renseigné</span>
+                        {% else %}
+                            <span class="status status-todo"><i class="bi bi-hourglass-split"></i> À compléter</span>
+                        {% endif %}
+                    </div>
+
+                    <h3>{{ ac.titre }}</h3>
+
+                    {% if ac.tags %}
+                        <ul class="tag-list small">
+                            {% for tag in ac.tags %}<li>{{ tag }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if not ac.complete %}
+                        <p class="ac-hint"><i class="bi bi-lightbulb"></i> Idée de preuve : {{ ac.piste }}</p>
+                    {% endif %}
+
+                    <button type="button" class="ac-toggle" data-ac-toggle aria-expanded="false">
+                        <span>Voir le détail</span> <i class="bi bi-chevron-down"></i>
+                    </button>
+
+                    <div class="ac-detail">
+                        {% for cle, libelle in sections %}
+                            <h4>{{ libelle }}</h4>
+                            {% if ac[cle] %}
+                                <p>{{ ac[cle]|nl2br }}</p>
+                            {% else %}
+                                <p class="placeholder">À compléter.</p>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if ac.savoir_faire %}
+                            <h4>Compétences développées</h4>
+                            <ul class="check-list">
+                                {% for element in ac.savoir_faire %}<li>{{ element }}</li>{% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        <h4>Preuves</h4>
+                        {% if ac.preuves %}
+                            <div class="proofs">
+                                {% for preuve in ac.preuves %}
+                                    <figure>
+                                        <a href="{{ asset(preuve.image) }}" target="_blank" rel="noopener">
+                                            <img src="{{ asset(preuve.image) }}" alt="{{ preuve.legende }}" loading="lazy">
+                                        </a>
+                                        <figcaption>{{ preuve.legende }}</figcaption>
+                                    </figure>
+                                {% endfor %}
+                            </div>
+                        {% elseif ac.captures %}
+                            <div class="captures-todo">
+                                <p><i class="bi bi-camera"></i> Captures à ajouter :</p>
+                                <ul>
+                                    {% for capture in ac.captures %}<li>{{ capture }}</li>{% endfor %}
+                                </ul>
+                            </div>
+                        {% else %}
+                            <p class="placeholder">Captures d’écran, photos de TP ou documents à ajouter.</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        {% if comp.bilan %}
+            <div class="comp-bilan">
+                <h3><i class="bi bi-stars"></i> Bilan de la compétence</h3>
+                {% for paragraphe in comp.bilan %}
+                    <p>{{ paragraphe }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endfor %}
+
+{% endblock %}

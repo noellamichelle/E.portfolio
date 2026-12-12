@@ -1,25 +1,102 @@
 <!DOCTYPE html>
-<html>
+{% set langue = langue|default('fr') %}
+{% set en = langue == 'en' %}
+{% set route_accueil = en ? 'accueil' : 'accueil_fr' %}
+<html lang="{{ langue }}" data-theme="clair">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+        <title>{% block title %}{{ profil.prenom }} {{ profil.nom }} · E-portfolio{% endblock %}</title>
+        <meta name="description" content="{{ profil.accroche }}">
+
+        {# Thème mémorisé (clair / nuit), appliqué avant l'affichage pour éviter un flash #}
+        <script>
+            try { document.documentElement.dataset.theme = localStorage.getItem('np-theme') || 'clair'; }
+            catch (e) { document.documentElement.dataset.theme = 'clair'; }
+        </script>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23e89bb3'/><stop offset='1' stop-color='%239a6fc0'/></linearGradient></defs><circle cx='64' cy='64' r='60' fill='url(%23g)'/><text x='50%' y='58%' text-anchor='middle' dominant-baseline='middle' fill='white' font-size='54' font-family='Georgia, serif' font-style='italic'>{{ profil.initiales }}</text></svg>">
+
+        {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <div class="bg-decor" aria-hidden="true">
+            <span class="blob blob-1"></span>
+            <span class="blob blob-2"></span>
+            <span class="blob blob-3"></span>
+        </div>
+
+        {% set navigation = [
+            { route: route_accueil, label: 'Accueil', label_en: 'Home', icone: 'bi-house-heart' },
+            { route: 'a_propos', label: 'À propos', label_en: 'About', icone: 'bi-person-heart' },
+            { route: 'e_portfolio', label: 'E-Portfolio', label_en: 'E-Portfolio', icone: 'bi-journal-bookmark' },
+            { route: 'loisirs', label: 'Loisirs', label_en: 'Hobbies', icone: 'bi-flower1' },
+            { route: 'contact', label: 'Contact', label_en: 'Contact', icone: 'bi-envelope-heart' },
+        ] %}
+
+        <header class="site-header">
+            <div class="nav-shell">
+                <a href="{{ path(route_accueil) }}" class="brand">
+                    <span class="brand-logo">{{ profil.initiales }}</span>
+                    <span class="brand-text">
+                        <span class="brand-name">{{ profil.prenom }} <em>{{ profil.nom }}</em></span>
+                        <span class="brand-sub">BUT R&amp;T · IUT de Roanne</span>
+                    </span>
+                </a>
+
+                <nav class="nav-links" aria-label="Navigation principale">
+                    {% for item in navigation %}
+                        <a href="{{ path(item.route) }}" class="nav-link{{ app.current_route == item.route ? ' is-active' }}">
+                            <i class="bi {{ item.icone }}"></i> {{ en ? item.label_en : item.label }}
+                        </a>
+                    {% endfor %}
+                    <a href="{{ path('cv') }}" class="nav-link nav-cv{{ app.current_route == 'cv' ? ' is-active' }}">
+                        <i class="bi bi-file-earmark-person"></i> {{ en ? 'My resume' : 'Mon CV' }}
+                    </a>
+                </nav>
+
+                <div class="nav-actions">
+                    {% if app.current_route in ['accueil', 'accueil_fr'] %}
+                        <div class="lang-switch" role="group" aria-label="Langue / Language">
+                            <a href="{{ path('accueil_fr') }}" class="{{ not en ? 'is-active' }}" hreflang="fr" lang="fr">FR</a>
+                            <a href="{{ path('accueil') }}" class="{{ en ? 'is-active' }}" hreflang="en" lang="en">EN</a>
+                        </div>
+                    {% endif %}
+                    <button type="button" class="icon-btn" data-theme-toggle aria-label="Changer de thème" title="Mode clair / nuit">
+                        <i class="bi bi-moon-stars theme-icon-nuit"></i>
+                        <i class="bi bi-sun theme-icon-clair"></i>
+                    </button>
+                    <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-label="Ouvrir le menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="layout-shell">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <span class="footer-brand">{{ profil.prenom }} <em>{{ profil.nom }}</em></span>
+                <span class="footer-sep">✦</span>
+                <span>{{ en ? 'Networks & Telecommunications student' : profil.titre }}</span>
+                <span class="footer-sep">✦</span>
+                <span>&copy; {{ 'now'|date('Y') }} · {{ en ? 'Made with' : 'Fait avec' }} <i class="bi bi-heart-fill"></i></span>
+                {% if profil.github %}
+                    <a href="{{ profil.github }}" target="_blank" rel="noopener" class="footer-link"><i class="bi bi-github"></i> GitHub</a>
+                {% endif %}
+            </div>
+        </footer>
     </body>
 </html>

@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CV · {{ profil.prenom }} {{ profil.nom }}{% endblock %}
+
+{% block body %}
+
+<div class="cv-toolbar no-print reveal">
+    <div>
+        <span class="kicker">✦ Curriculum vitae</span>
+        <h1 class="page-title">Mon <em>CV</em></h1>
+    </div>
+    <div class="cv-actions">
+        <button type="button" class="btn btn-primary" data-print><i class="bi bi-printer"></i> Imprimer / PDF</button>
+        <a href="{{ path('contact') }}" class="btn btn-ghost"><i class="bi bi-envelope-heart"></i> Me contacter</a>
+    </div>
+</div>
+
+<article class="cv-sheet reveal">
+    <header class="cv-header">
+        <div class="cv-photo">
+            {% if photo %}
+                <img src="{{ asset(photo) }}" alt="Portrait de {{ profil.prenom }} {{ profil.nom }}">
+            {% else %}
+                <span>{{ profil.initiales }}</span>
+            {% endif %}
+        </div>
+        <div>
+            <h2 class="cv-name">{{ profil.prenom }} {{ profil.nom }}</h2>
+            <p class="cv-title">{{ profil.titre }}</p>
+        </div>
+    </header>
+
+    <div class="cv-body">
+        <aside class="cv-side">
+            <section>
+                <h3>Contact</h3>
+                <ul class="cv-contact">
+                    <li><i class="bi bi-geo-alt"></i> {{ profil.ville }}</li>
+                    {% if profil.telephone %}<li><i class="bi bi-telephone"></i> {{ profil.telephone }}</li>{% endif %}
+                    <li><i class="bi bi-envelope"></i> {{ profil.email }}</li>
+                    <li><i class="bi bi-mortarboard"></i> {{ profil.email_univ }}</li>
+                </ul>
+            </section>
+
+            <section>
+                <h3>Compétences clés</h3>
+                <ul class="cv-list">
+                    {% for competence in competences_cles %}<li>{{ competence }}</li>{% endfor %}
+                </ul>
+            </section>
+
+            <section>
+                <h3>Bureautique</h3>
+                <ul class="cv-list">
+                    {% for outil in outils %}<li><strong>{{ outil.nom }}</strong> — {{ outil.detail }}</li>{% endfor %}
+                </ul>
+            </section>
+
+            <section>
+                <h3>Langues</h3>
+                <ul class="cv-list plain">
+                    {% for langue in langues %}<li>{{ langue.langue }} <strong>{{ langue.niveau }}</strong></li>{% endfor %}
+                </ul>
+            </section>
+
+            <section>
+                <h3>Centres d’intérêt</h3>
+                <ul class="cv-list plain">
+                    {% for loisir in loisirs %}<li>{{ loisir.titre }}</li>{% endfor %}
+                </ul>
+            </section>
+        </aside>
+
+        <div class="cv-main">
+            <section>
+                <h3>Profil</h3>
+                <p>{{ profil.presentation|first }}</p>
+            </section>
+
+            <section>
+                <h3>Diplômes et formations</h3>
+                {% for formation in formations %}
+                    <div class="cv-entry">
+                        <div class="cv-entry-head">
+                            <strong>{{ formation.diplome }}</strong>
+                            <span>{{ formation.periode }}</span>
+                        </div>
+                        <p class="cv-entry-sub">{{ formation.lieu }}</p>
+                    </div>
+                {% endfor %}
+            </section>
+
+            <section>
+                <h3>Expériences professionnelles</h3>
+                {% for exp in experiences %}
+                    <div class="cv-entry">
+                        <div class="cv-entry-head">
+                            <strong>{{ exp.poste }}</strong>
+                            <span>{{ exp.periode }}</span>
+                        </div>
+                        <p class="cv-entry-sub">{{ exp.entreprise }}</p>
+                        <ul class="cv-list">
+                            {% for mission in exp.missions %}<li>{{ mission }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+</article>
+
+{% endblock %}

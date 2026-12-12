@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À propos · {{ profil.prenom }} {{ profil.nom }}{% endblock %}
+
+{% block body %}
+
+<section class="page-head reveal">
+    <span class="kicker">✦ À propos</span>
+    <h1 class="page-title">Mon <em>histoire</em></h1>
+    <p class="section-lead">{{ profil.accroche }}</p>
+</section>
+
+<section class="about-intro reveal">
+    <div class="about-photo">
+        {% if photo %}
+            <img src="{{ asset(photo) }}" alt="Portrait de {{ profil.prenom }} {{ profil.nom }}">
+        {% else %}
+            <span class="arch-initials">{{ profil.initiales }}</span>
+        {% endif %}
+    </div>
+    <div class="about-text">
+        {% for paragraphe in profil.presentation %}
+            <p>{{ paragraphe }}</p>
+        {% endfor %}
+        <ul class="tag-list">
+            {% for qualite in profil.qualites %}
+                <li>{{ qualite }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+{# ---------- PARCOURS ---------- #}
+<section class="section reveal" id="parcours">
+    <div class="section-head">
+        <span class="kicker">✦ Diplômes &amp; formations</span>
+        <h2 class="section-title">Mon <em>parcours</em></h2>
+    </div>
+
+    <ol class="timeline">
+        {% for formation in formations %}
+            <li class="timeline-item{{ formation.en_cours ? ' is-current' }}">
+                <span class="timeline-dot"></span>
+                <div class="timeline-card">
+                    <span class="timeline-date">{{ formation.periode }}</span>
+                    <h3>{{ formation.diplome }}</h3>
+                    <p>{{ formation.lieu }}</p>
+                    {% if formation.en_cours %}<span class="pill-current">En cours</span>{% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+
+{# ---------- EXPÉRIENCES ---------- #}
+<section class="section reveal" id="experiences">
+    <div class="section-head">
+        <span class="kicker">✦ Sur le terrain</span>
+        <h2 class="section-title">Mes <em>expériences</em> professionnelles</h2>
+    </div>
+
+    <div class="card-grid three">
+        {% for exp in experiences %}
+            <article class="exp-card">
+                <span class="exp-date"><i class="bi bi-calendar-heart"></i> {{ exp.periode }}</span>
+                <h3>{{ exp.poste }}</h3>
+                <p class="exp-company"><i class="bi bi-geo"></i> {{ exp.entreprise }}</p>
+                <ul class="check-list">
+                    {% for mission in exp.missions %}
+                        <li>{{ mission }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- COMPÉTENCES CLÉS / LANGUES / OUTILS ---------- #}
+<section class="section reveal">
+    <div class="section-head">
+        <span class="kicker">✦ Savoir-faire</span>
+        <h2 class="section-title">Mes <em>atouts</em></h2>
+    </div>
+
+    <div class="skills-layout">
+        <article class="soft-card">
+            <div class="soft-icon"><i class="bi bi-stars"></i></div>
+            <h3>Compétences clés</h3>
+            <ul class="check-list">
+                {% for competence in competences_cles %}
+                    <li>{{ competence }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <div class="skills-side">
+            <article class="soft-card">
+                <div class="soft-icon"><i class="bi bi-translate"></i></div>
+                <h3>Langues</h3>
+                {% for langue in langues %}
+                    <div class="lang-row">
+                        <span class="lang-name">{{ langue.langue }}</span>
+                        <span class="lang-level">{{ langue.niveau }}</span>
+                    </div>
+                    <span class="progress"><span style="width: {{ langue.pourcentage }}%"></span></span>
+                {% endfor %}
+            </article>
+
+            <article class="soft-card">
+                <div class="soft-icon"><i class="bi bi-laptop"></i></div>
+                <h3>Bureautique</h3>
+                <ul class="tool-list">
+                    {% for outil in outils %}
+                        <li><i class="bi {{ outil.icone }}"></i><span><strong>{{ outil.nom }}</strong>{{ outil.detail }}</span></li>
+                    {% endfor %}
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

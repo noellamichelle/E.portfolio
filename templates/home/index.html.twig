@@ -1,20 +1,125 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello HomeController!{% endblock %}
+{# Textes : PortfolioData::accueil() — anglais sur /, français sur /fr #}
+
+{% block title %}{{ profil.prenom }} {{ profil.nom }} · {{ txt.onglet }}{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+{# ---------- HERO ---------- #}
+<section class="hero">
+    <div class="hero-text reveal">
+        <span class="kicker">✦ {{ txt.kicker }}</span>
+        <h1 class="hero-title">
+            {{ profil.prenom }}<br><em>{{ profil.nom }}</em>
+        </h1>
+        <p class="hero-role">{{ txt.titre }}</p>
+        <p class="hero-lead">{{ txt.accroche }}</p>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/kdiag/Documents/E.portfolio/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>C:/Users/kdiag/Documents/E.portfolio/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
+        <div class="hero-actions">
+            <a href="{{ path('e_portfolio') }}" class="btn btn-primary">
+                <i class="bi bi-journal-bookmark"></i> {{ txt.btn_portfolio }}
+            </a>
+            <a href="{{ path('cv') }}" class="btn btn-soft">
+                <i class="bi bi-file-earmark-person"></i> {{ txt.btn_cv }}
+            </a>
+            <a href="{{ path('contact') }}" class="btn btn-ghost">
+                <i class="bi bi-envelope-heart"></i> {{ txt.btn_contact }}
+            </a>
+        </div>
+
+        <ul class="chip-row">
+            <li class="chip"><i class="bi bi-geo-alt"></i> {{ txt.ville }}</li>
+            <li class="chip"><i class="bi bi-mortarboard"></i> {{ txt.annee }}</li>
+            <li class="chip"><i class="bi bi-translate"></i> {{ txt.langues }}</li>
+        </ul>
+    </div>
+
+    <div class="hero-visual reveal reveal-delay">
+        <div class="arch">
+            {% if photo %}
+                <img src="{{ asset(photo) }}" alt="{{ txt.portrait }} {{ profil.prenom }} {{ profil.nom }}">
+            {% else %}
+                <span class="arch-initials">{{ profil.initiales }}</span>
+            {% endif %}
+        </div>
+        <div class="float-badge badge-top">
+            <i class="bi bi-stars"></i>
+            <span><strong>BUT R&amp;T</strong><small>{{ txt.badge_formation }}</small></span>
+        </div>
+        <div class="float-badge badge-bottom">
+            <i class="bi bi-building"></i>
+            <span><strong>IUT de Roanne</strong><small>{{ txt.badge_universite }}</small></span>
+        </div>
+    </div>
+</section>
+
+{# ---------- EN QUELQUES MOTS ---------- #}
+<section class="section reveal">
+    <div class="section-head">
+        <span class="kicker">✦ {{ txt.mots_kicker }}</span>
+        <h2 class="section-title">{{ txt.mots_titre }}</h2>
+    </div>
+
+    <div class="card-grid three">
+        <article class="soft-card">
+            <div class="soft-icon"><i class="bi bi-mortarboard"></i></div>
+            <h3>{{ txt.formation_titre }}</h3>
+            <p>{{ txt.formation }}</p>
+            <a href="{{ path('a_propos') }}#parcours" class="link-arrow">{{ txt.formation_lien }} <i class="bi bi-arrow-right"></i></a>
+        </article>
+
+        <article class="soft-card">
+            <div class="soft-icon"><i class="bi bi-briefcase"></i></div>
+            <h3>{{ txt.experience_titre }}</h3>
+            <p>{{ txt.experiences }}</p>
+            <a href="{{ path('a_propos') }}#experiences" class="link-arrow">{{ txt.experience_lien }} <i class="bi bi-arrow-right"></i></a>
+        </article>
+
+        <article class="soft-card">
+            <div class="soft-icon"><i class="bi bi-flower1"></i></div>
+            <h3>{{ txt.atouts_titre }}</h3>
+            <ul class="tag-list">
+                {% for qualite in txt.qualites %}
+                    <li>{{ qualite }}</li>
+                {% endfor %}
+            </ul>
+            <a href="{{ path('loisirs') }}" class="link-arrow">{{ txt.atouts_lien }} <i class="bi bi-arrow-right"></i></a>
+        </article>
+    </div>
+</section>
+
+{# ---------- COMPÉTENCES ---------- #}
+<section class="section reveal">
+    <div class="section-head">
+        <span class="kicker">✦ {{ txt.comp_kicker }}</span>
+        <h2 class="section-title">{{ txt.comp_titre }} <em>{{ txt.comp_titre_em }}</em></h2>
+        <p class="section-lead">{{ txt.comp_lead }}</p>
+    </div>
+
+    <div class="card-grid three">
+        {% for comp in competences %}
+            <a href="{{ path('e_portfolio') }}#{{ comp.id }}" class="comp-card" style="--comp-color: {{ comp.couleur }}">
+                <span class="comp-card-icon"><i class="bi {{ comp.icone }}"></i></span>
+                <span class="comp-card-number">{{ txt.comp_numero }} {{ loop.index }}</span>
+                <h3>{{ langue == 'en' ? comp.titre_en : comp.titre }}</h3>
+                <span class="progress" aria-hidden="true"><span style="width: {{ comp.progression }}%"></span></span>
+                <span class="comp-card-meta">{{ comp.renseignes }} / {{ comp.acs|length }} {{ txt.comp_meta }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- APPEL À L'ACTION ---------- #}
+<section class="cta-band reveal">
+    <div>
+        <h2>{{ txt.cta_titre }}</h2>
+        <p>{{ txt.cta_texte }}</p>
+    </div>
+    <div class="cta-actions">
+        <a href="{{ path('contact') }}" class="btn btn-light"><i class="bi bi-send"></i> {{ txt.cta_contact }}</a>
+        <a href="{{ path('cv') }}" class="btn btn-outline-light"><i class="bi bi-download"></i> {{ txt.cta_cv }}</a>
+    </div>
+</section>
+
 {% endblock %}

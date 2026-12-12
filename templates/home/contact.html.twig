@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact · {{ profil.prenom }} {{ profil.nom }}{% endblock %}
+
+{% block body %}
+
+<section class="page-head reveal">
+    <span class="kicker">✦ Restons en contact</span>
+    <h1 class="page-title">Me <em>contacter</em></h1>
+    <p class="section-lead">Stage, alternance, projet ou simple question : n’hésitez pas à m’écrire.</p>
+</section>
+
+<section class="contact-layout reveal">
+    <article class="soft-card contact-card">
+        <h3>Mes coordonnées</h3>
+        <ul class="contact-list">
+            <li>
+                <span class="contact-icon"><i class="bi bi-envelope-heart"></i></span>
+                <span><small>Email</small><a href="mailto:{{ profil.email }}">{{ profil.email }}</a></span>
+            </li>
+            <li>
+                <span class="contact-icon"><i class="bi bi-mortarboard"></i></span>
+                <span><small>Email universitaire</small><a href="mailto:{{ profil.email_univ }}">{{ profil.email_univ }}</a></span>
+            </li>
+            {% if profil.telephone %}
+                <li>
+                    <span class="contact-icon"><i class="bi bi-telephone"></i></span>
+                    <span><small>Téléphone</small><a href="tel:{{ profil.telephone|replace({' ': ''}) }}">{{ profil.telephone }}</a></span>
+                </li>
+            {% endif %}
+            <li>
+                <span class="contact-icon"><i class="bi bi-geo-alt"></i></span>
+                <span><small>Ville</small>{{ profil.ville }}</span>
+            </li>
+            {% if profil.github %}
+                <li>
+                    <span class="contact-icon"><i class="bi bi-github"></i></span>
+                    <span><small>GitHub</small><a href="{{ profil.github }}" target="_blank" rel="noopener">{{ profil.github|replace({'https://': ''}) }}</a></span>
+                </li>
+            {% endif %}
+        </ul>
+    </article>
+
+    <article class="soft-card">
+        <h3>Envoyez-moi un message</h3>
+        <form class="contact-form" data-mailto-form="{{ profil.email }}">
+            <div class="form-row">
+                <label>
+                    <span>Nom</span>
+                    <input type="text" name="nom" required autocomplete="name" placeholder="Votre nom">
+                </label>
+                <label>
+                    <span>Email</span>
+                    <input type="email" name="email" required autocomplete="email" placeholder="vous@exemple.fr">
+                </label>
+            </div>
+            <label>
+                <span>Objet</span>
+                <input type="text" name="objet" placeholder="Stage, projet, question…">
+            </label>
+            <label>
+                <span>Message</span>
+                <textarea name="message" rows="6" required placeholder="Votre message"></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Envoyer</button>
+            <p class="form-note">Le bouton ouvre votre messagerie avec le message déjà rédigé.</p>
+        </form>
+    </article>
+</section>
+
+{% endblock %}
